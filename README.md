@@ -1,5 +1,7 @@
 # Vectorsmith
 
+[![Made with pollinations.ai](https://raw.githubusercontent.com/pollinations/pollinations/main/packages/ui/src/brand/badge-made-with.svg)](https://pollinations.ai/?ref=badge)
+
 A word-forging puzzle where the recipes are embedding arithmetic, evaluated live.
 
 **Play:** https://baimoyan2005.github.io/vectorsmith/
