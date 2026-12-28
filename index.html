@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vectorsmith — forge words with embedding arithmetic</title>
+<meta name="description" content="A word-forging puzzle where the recipes are embedding arithmetic, computed live on Pollinations models.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f6f5c' stroke-width='1.9' stroke-linecap='round'%3E%3Cpath d='M4 20 20 4'/%3E%3Cpath d='M14 4h6v6'/%3E%3Ccircle cx='7' cy='17' r='2.3'/%3E%3Ccircle cx='17' cy='7' r='2.3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 20 20 4"/><path d="M14 4h6v6"/>
+        <circle cx="7" cy="17" r="2.4"/><circle cx="17" cy="7" r="2.4"/>
+      </svg>
+    </span>
+    <span class="name">Vectorsmith</span>
+    <span class="tag">embedding arithmetic puzzles</span>
+  </div>
+  <div class="topbar-right">
+    <span class="conn" id="connState" data-on="0">
+      <span class="conn-dot" aria-hidden="true"></span>
+      <span class="conn-text" id="connText">not connected</span>
+    </span>
+    <span class="spend" id="spend" title="Pollen spent this session">0.0000 pollen</span>
+    <polli-connect id="connect" budget="1" expiry="1" models="text" label="Connect Pollinations" hide-buy-pollen></polli-connect>
+  </div>
+</header>
+
+<main>
+  <section class="hero" id="intro">
+    <h1>Forge a word.<br><span class="dim">The recipe is vector math.</span></h1>
+    <p class="lede">
+      Every word is a point in space. Move along one direction, subtract another, and you land
+      somewhere meaningful &mdash; <em>uncle</em> &minus; <em>man</em> + <em>woman</em> lands on
+      <em>aunt</em>. Here you pick the ingredients; the model does the arithmetic live.
+    </p>
+    <ul class="basics">
+      <li><b>Your goal</b> is a hidden word, shown only as a hint.</li>
+      <li><b>Your forge</b> takes up to three words with <code>+</code> and <code>&minus;</code>.</li>
+      <li><b>The check</b> is real: we query <code>/v1/embeddings</code> and compare cosine similarity.</li>
+    </ul>
+    <button class="primary" id="beginBtn" disabled>Connect to start</button>
+    <p class="micro">Runs entirely in your browser. Pollinations is the only backend. You pay from your own balance.</p>
+  </section>
+
+  <section class="game" id="game" hidden>
+    <div class="hud">
+      <div class="hud-item">
+        <span class="k">Round</span><span class="v" id="hudRound">1 / 6</span>
+      </div>
+      <div class="hud-item">
+        <span class="k">Forge attempts</span><span class="v" id="hudTries">0</span>
+      </div>
+      <div class="hud-item">
+        <span class="k">Score</span><span class="v" id="hudScore">0</span>
+      </div>
+      <div class="hud-item">
+        <span class="k">Pollen used</span><span class="v" id="hudPollen">0.0000</span>
+      </div>
+    </div>
+
+    <div class="board">
+      <aside class="target-panel">
+        <span class="label">Target</span>
+        <div class="target-word" id="targetMasked">??????</div>
+        <p class="hint" id="targetHint"></p>
+        <div class="gauge" aria-hidden="true">
+          <div class="gauge-track"><div class="gauge-fill" id="gaugeFill"></div></div>
+          <span class="gauge-val" id="gaugeVal">no reading yet</span>
+        </div>
+      </aside>
+
+      <section class="forge-panel">
+        <span class="label">Your forge</span>
+        <div class="slots" id="slots"></div>
+
+        <div class="ops" id="ops" role="group" aria-label="Operator for the next ingredient">
+          <button class="op active" data-op="+" type="button">+</button>
+          <button class="op" data-op="-" type="button">&minus;</button>
+        </div>
+
+        <div class="pantry-head">
+          <span class="label">Pantry</span>
+          <span class="pantry-note" id="pantryNote">pick words below the line</span>
+        </div>
+        <div class="pantry" id="pantry"></div>
+
+        <div class="actions">
+          <button class="primary" id="strikeBtn" disabled>Strike</button>
+          <button class="ghost" id="clearBtn" type="button">Clear</button>
+          <button class="ghost" id="revealBtn" type="button">Reveal (costs a try)</button>
+        </div>
+        <p class="micro" id="forgeStatus">Add at least one ingredient.</p>
+      </section>
+    </div>
+
+    <p class="log-title">Forge log</p>
+    <ol class="log" id="log"></ol>
+  </section>
+
+  <section class="report" id="report" hidden>
+    <h2 id="reportHead">Session complete</h2>
+    <div class="report-grid" id="reportGrid"></div>
+    <p class="micro" id="reportPollen"></p>
+    <button class="primary" id="againBtn">Play another session</button>
+  </section>
+</main>
+
+<footer>
+  <p>
+    Facts and embeddings come from <a href="https://gen.pollinations.ai" target="_blank" rel="noopener">Pollinations</a>.
+    Word vectors are model output, not dictionary truth &mdash; a surprising answer usually means the model's
+    neighbourhood differs from yours, not that arithmetic broke.
+  </p>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script defer src="https://cdn.jsdelivr.net/npm/@pollinations/ui@0.1.0-alpha.54/dist/connect.js"></script>
+<script src="puzzles.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
