@@ -597,6 +597,15 @@ footer {
   margin: 0 auto;
   padding: 0 22px 46px;
 }
+.credit {
+  display: inline-block;
+  margin-bottom: 10px;
+  opacity: 0.85;
+  transition: opacity 140ms ease;
+}
+.credit:hover { opacity: 1; }
+.credit img { display: block; }
+
 footer p {
   font-size: 12px;
   color: var(--ink-3);
